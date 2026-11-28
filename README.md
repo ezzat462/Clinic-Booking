@@ -4,15 +4,15 @@ A full-stack clinic and doctor appointment booking platform built with **NestJS*
 
 ---
 
-## 📄 System Design & Architecture Document
+## System Design & Architecture Document
 
 The comprehensive system design diagram, ERD, and architecture specifications are available in the repository:
 
-👉 **[View System Design PDF (docs/clinic-booking-system-design.pdf)](docs/clinic-booking-system-design.pdf)**
+**[View System Design PDF (docs/clinic-booking-system-design.pdf)](docs/clinic-booking-system-design.pdf)**
 
 ---
 
-## 🌟 Features
+## Features
 
 ### 1. Patients
 - **Browse & Search Doctors**: Filter doctors by specialty, search by name, view ratings, consultation fees, and profile bios.
@@ -40,7 +40,7 @@ The comprehensive system design diagram, ERD, and architecture specifications ar
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technologies |
 |---|---|
@@ -54,7 +54,7 @@ The comprehensive system design diagram, ERD, and architecture specifications ar
 
 ---
 
-## 🏗️ Architecture & Database Schema
+## Architecture & Database Schema
 
 The backend follows clean layered architecture (`Controller -> Service -> Prisma ORM -> PostgreSQL`).
 
@@ -69,7 +69,7 @@ The backend follows clean layered architecture (`Controller -> Service -> Prisma
 
 ---
 
-## 🚀 Setup & Installation
+## Setup & Installation
 
 ### Prerequisites
 - Node.js (v18+ or v20+)
@@ -120,7 +120,7 @@ The frontend will run on **http://localhost:5173**.
 
 ---
 
-## 🔑 Demo Accounts (Seeded)
+## Demo Accounts (Seeded)
 
 | Role | Email | Password |
 |---|---|---|
@@ -132,7 +132,7 @@ The frontend will run on **http://localhost:5173**.
 
 ---
 
-## 📡 API Endpoints Summary
+## API Endpoints Summary
 
 ### Auth (`/auth`)
 - `POST /auth/register` — Register patient or doctor user account.
