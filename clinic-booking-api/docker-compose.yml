@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: clinic-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+POSTGRES_PASSWORD: <redacted>
+      POSTGRES_DB: clinic
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: clinic-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    # Redis is optional: the API falls back to an in-memory cache if it is down.
+    # To run without Redis, comment this service out and remove REDIS_URL from .env.
+
+  api:
+    build: .
+    container_name: clinic-api
+    restart: unless-stopped
+    environment:
+DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/clinic?schema=<redacted>
+      REDIS_URL: "redis://redis:6379"
+JWT_SECRET: <redacted>
+      JWT_EXPIRES_IN: "7d"
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  postgres_data:
