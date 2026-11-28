@@ -1,0 +1,175 @@
+// Prisma schema for the clinic booking API.
+//
+// Study note: appointments are the heart of this project. Two database
+// unique constraints do the heavy lifting against double-booking:
+//   - (doctorId, date, startTime): one doctor, one slot, one patient.
+//   - (patientId, date, startTime): one patient cannot be in two places
+//     at the same time.
+// The service layer ALSO re-checks inside a transaction before creating,
+// because a constraint alone only fails at write time — the transaction
+// check lets us return a clear 409 error first.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  PATIENT
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum VerificationStatus {
+  PENDING // waiting for admin review (or not submitted yet)
+  APPROVED // admin verified the papers — visible in listings, can take bookings
+  REJECTED // admin found a problem — see verificationNote; doctor may fix and re-submit
+}
+
+enum DocumentType {
+  SYNDICATE_LICENSE // Egyptian Medical Syndicate card / license
+  DEGREE_CERTIFICATE // MB BCh degree certificate
+  NATIONAL_ID // national ID card (بطاقة الرقم القومي)
+  SPECIALTY_CERTIFICATE // Master's / PhD / Egyptian Fellowship (for specialist titles)
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String // bcrypt hash, never the plain password
+  name      String
+  phone     String?
+  role      Role     @default(PATIENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  doctorProfile Doctor?
+  appointments  Appointment[] @relation("PatientAppointments")
+  reviews       Review[]
+}
+
+model Doctor {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialty       String
+  bio             String?
+  bioAr           String? // Arabic bio shown when the UI is in Arabic
+  nameAr          String? // Arabic display name, e.g. "د. أحمد حسن"
+  photoUrl        String? // portrait photo (Unsplash URL in the seed data)
+  consultationFee Decimal  @db.Decimal(10, 2)
+  rating          Float    @default(0) // average rating, kept in sync by ReviewsService
+  reviewCount     Int      @default(0)
+
+  // --- Doctor verification (Egypt) ---
+  // A doctor only appears in public listings and takes bookings after an
+  // admin checks their papers. Self-registered doctors start PENDING;
+  // admin-created doctors (POST /doctors/with-user) are created APPROVED
+  // because the admin already verified them in person.
+  licenseNumber           String? // Egyptian Medical Syndicate (نقابة الأطباء) membership number
+  nationalId              String? // national ID number (الرقم القومي)
+  university              String? // university that issued the MB BCh degree
+  graduationYear          Int?
+  specialtyCertificate    String? // e.g. "Master's in Cardiology" — required for specialist titles
+  verificationStatus      VerificationStatus @default(PENDING)
+  verificationNote        String? // admin's note — shown to the doctor when REJECTED
+  verificationSubmittedAt DateTime? // when the doctor last submitted papers for review
+  documents               DoctorDocument[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  schedules    WorkingSchedule[]
+  appointments Appointment[]     @relation("DoctorAppointments")
+  reviews      Review[]
+
+  @@index([specialty])
+  @@index([rating])
+  @@index([verificationStatus])
+}
+
+// One uploaded proof document per doctor. A re-upload of the same type
+// replaces the previous file (enforced by the unique constraint and by
+// DoctorsService, which deletes the old file from disk).
+model DoctorDocument {
+  id         String       @id @default(uuid())
+  doctorId   String
+  doctor     Doctor       @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  type       DocumentType
+  fileUrl    String // served from /uploads, e.g. /uploads/doctors/<doctorId>/SYNDICATE_LICENSE-....pdf
+  fileName   String // original file name, shown to the admin
+  uploadedAt DateTime     @default(now())
+
+  @@unique([doctorId, type])
+  @@index([doctorId])
+}
+
+model WorkingSchedule {
+  id          String  @id @default(uuid())
+  doctorId    String
+  doctor      Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  dayOfWeek   Int // 0 = Sunday, 1 = Monday, ... 6 = Saturday
+  startTime   String // "09:00" (24h)
+  endTime     String // "17:00" (24h)
+  slotMinutes Int     @default(30)
+  isActive    Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([doctorId, dayOfWeek, startTime])
+  @@index([doctorId, dayOfWeek])
+}
+
+model Appointment {
+  id        String            @id @default(uuid())
+  doctorId  String
+  doctor    Doctor            @relation("DoctorAppointments", fields: [doctorId], references: [id], onDelete: Cascade)
+  patientId String
+  patient   User              @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: Cascade)
+  date      DateTime          @db.Date // the calendar day of the appointment
+  startTime String // "09:30" (24h) — must match a generated slot
+  endTime   String // "10:00" (24h)
+  status    AppointmentStatus @default(PENDING)
+  reason    String? // why the patient is booking (e.g. "follow-up", "chest pain")
+  notes     String? // doctor/admin notes
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  review Review?
+
+  // The double-booking backstop: the database itself refuses a second
+  // appointment for the same doctor (or the same patient) at the same
+  // date + time, even if two requests race past the service checks.
+  @@unique([doctorId, date, startTime])
+  @@unique([patientId, date, startTime])
+  @@index([doctorId, date])
+  @@index([patientId, date])
+  @@index([status])
+}
+
+model Review {
+  id            String   @id @default(uuid())
+  appointmentId String   @unique // one review per appointment
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  doctorId      String
+  doctor        Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  patientId     String
+  patient       User     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  rating        Int // 1..5
+  comment       String?
+  createdAt     DateTime @default(now())
+
+  @@index([doctorId])
+}
