@@ -258,6 +258,9 @@ label {
 }
 
 .hero-panel {
+  /* First in the grid on desktop (left in LTR, right in RTL); the photo
+     comes first in the DOM so it sits on top on mobile. */
+  grid-column: 1;
   background: var(--teal);
   color: #f6f3ec;
   padding: 2.5rem 2.25rem 2rem;
@@ -277,6 +280,7 @@ label {
 }
 
 .hero-photo {
+  grid-column: 2;
   min-height: 100%;
 }
 
@@ -286,28 +290,6 @@ label {
   min-height: 340px;
   object-fit: cover;
   display: block;
-}
-
-.hero-form {
-  background: #f6f3ec;
-  border-radius: 12px;
-  padding: 1.1rem 1.1rem 1.25rem;
-  color: var(--ink);
-}
-
-.hero-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 0.9rem;
-}
-
-.hero-field label {
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 0.3rem;
 }
 
 .hero-submit {
@@ -737,12 +719,42 @@ label {
 }
 
 @media (max-width: 640px) {
+  /* Compact header: two rows at most. "Create Account" leaves the mobile
+     header — the login page links to it ("Don't have an account?"). */
+  .topbar {
+    gap: 0.6rem 1rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .logo {
+    font-size: 1.15rem;
+  }
+
+  .nav {
+    gap: 0.8rem;
+  }
+
+  .topbar .btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  .topbar .user-area .btn-primary {
+    display: none;
+  }
+
   .hero-new {
     grid-template-columns: 1fr;
   }
 
+  /* Photo first on mobile (DOM order); placement reset for one column. */
   .hero-panel {
+    grid-column: auto;
     padding: 1.75rem 1.25rem 1.5rem;
+  }
+
+  .hero-photo {
+    grid-column: auto;
   }
 
   .hero-panel h1 {
@@ -750,12 +762,8 @@ label {
   }
 
   .hero-photo img {
-    min-height: 210px;
-    max-height: 260px;
-  }
-
-  .hero-fields {
-    grid-template-columns: 1fr;
+    min-height: 260px;
+    max-height: 340px;
   }
 
   .steps {
