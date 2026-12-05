@@ -26,8 +26,13 @@ export default function LoginPage() {
     }
   }
 
+  function fillDemo(email: string, password: string) {
+    setEmail(email);
+    setPassword(password);
+  }
+
   return (
-    <div style={{ maxWidth: 480, margin: '0 auto' }}>
+    <div className="auth-card">
       <h1>{t('auth.loginTitle')}</h1>
       <form onSubmit={submit} className="form-row">
         <div>
@@ -58,6 +63,33 @@ export default function LoginPage() {
       <p>
         <Link to="/register">{t('auth.noAccount')}</Link>
       </p>
+
+      <div className="demo-box">
+        <strong>{t('auth.demoTitle')}</strong>
+        <ul style={{ margin: '0.5rem 0 0', paddingInlineStart: '1.2rem' }}>
+          <li>
+            {t('auth.demoAdmin')}:{' '}
+            <code>admin@clinic.local</code> / <code>Admin123!</code>{' '}
+            <button className="btn btn-ghost btn-small" onClick={() => fillDemo('admin@clinic.local', 'Admin123!')}>
+              {t('common.confirm')}
+            </button>
+          </li>
+          <li>
+            {t('auth.demoPatient')}:{' '}
+            <code>patient@clinic.local</code> / <code>Patient123!</code>{' '}
+            <button className="btn btn-ghost btn-small" onClick={() => fillDemo('patient@clinic.local', 'Patient123!')}>
+              {t('common.confirm')}
+            </button>
+          </li>
+          <li>
+            {t('auth.demoDoctor')}:{' '}
+            <code>ahmed.hassan@clinic.local</code> / <code>Doctor123!</code>{' '}
+            <button className="btn btn-ghost btn-small" onClick={() => fillDemo('ahmed.hassan@clinic.local', 'Doctor123!')}>
+              {t('common.confirm')}
+            </button>
+          </li>
+        </ul>
+      </div>
     </div>
   );
 }

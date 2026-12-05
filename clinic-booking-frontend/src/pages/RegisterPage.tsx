@@ -32,7 +32,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div style={{ maxWidth: 480, margin: '0 auto' }}>
+    <div className="auth-card">
       <h1>{t('auth.registerTitle')}</h1>
       <form onSubmit={submit} className="form-row">
         <div>

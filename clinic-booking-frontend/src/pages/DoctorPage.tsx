@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   appointmentsApi,
   availabilityApi,
@@ -17,6 +17,7 @@ import { formatDate, nextDays, shortWeekday } from '../utils';
 
 export default function DoctorPage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { t, lang } = useLanguage();
 
@@ -25,7 +26,11 @@ export default function DoctorPage() {
   const [error, setError] = useState('');
 
   const days = nextDays(14);
-  const [selectedDate, setSelectedDate] = useState(days[0]);
+  // Honor ?date= from the home hero form when it is one of the next 14 days.
+  const requestedDate = searchParams.get('date');
+  const initialDate =
+    requestedDate && days.includes(requestedDate) ? requestedDate : days[0];
+  const [selectedDate, setSelectedDate] = useState(initialDate);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState('');

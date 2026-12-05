@@ -93,27 +93,31 @@ export default function DoctorsPage() {
       {loading && <p className="muted">{t('common.loading')}</p>}
       {!loading && doctors.length === 0 && <p className="muted">{t('doctors.noDoctors')}</p>}
 
-      <div className="grid">
-        {doctors.map((d) => (
-          <article key={d.id} className="card doctor-card">
-            <DoctorPhoto photoUrl={d.photoUrl} name={doctorName(d, lang)} />
-            <h3>{doctorName(d, lang)}</h3>
-            <span className="specialty-tag">{t('specialty.' + d.specialty)}</span>
-            <span className="stars">
-              {d.reviewCount > 0
-                ? t('doctors.rating', { rating: d.rating, count: d.reviewCount })
-                : t('doctors.noRating')}
-            </span>
-            <span className="fee">{t('doctors.fee', { fee: toNumber(d.consultationFee) })}</span>
-            <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
-              {doctorBio(d, lang)}
-            </p>
-            <Link to={`/doctors/${d.id}`} className="btn btn-primary">
-              {t('doctors.viewBook')}
-            </Link>
-          </article>
-        ))}
-      </div>
+      {doctors.map((d) => (
+        <article key={d.id} className="find-card">
+          <div className="find-card-head">
+            <DoctorPhoto photoUrl={d.photoUrl} name={doctorName(d, lang)} size={64} />
+            <div>
+              <h3>{doctorName(d, lang)}</h3>
+              <span className="muted">
+                {t('specialty.' + d.specialty)} ·{' '}
+                <span className="stars">
+                  {d.reviewCount > 0
+                    ? t('doctors.rating', { rating: d.rating, count: d.reviewCount })
+                    : t('doctors.noRating')}
+                </span>
+              </span>
+            </div>
+          </div>
+          <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
+            {doctorBio(d, lang)}
+          </p>
+          <span className="fee">{t('doctors.fee', { fee: toNumber(d.consultationFee) })}</span>
+          <Link to={`/doctors/${d.id}`} className="btn btn-primary btn-block">
+            {t('doctors.viewBook')}
+          </Link>
+        </article>
+      ))}
 
       {pages > 1 && (
         <div className="pagination">
