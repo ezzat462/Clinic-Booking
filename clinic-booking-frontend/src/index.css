@@ -783,6 +783,10 @@ label {
 
   .hero-cta-mobile {
     display: block;
+    /* Cream button on the green panel — a green button would vanish
+       against the panel behind it. */
+    background: #f6f3ec;
+    color: var(--teal-dark);
   }
 
   .hero-panel {
